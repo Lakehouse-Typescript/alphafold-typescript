@@ -1,0 +1,23 @@
+AlphaFold TypeScript
+
+This independent TypeScript implementation includes adaptations of algorithms,
+atom names, atom order and file representations from AlphaFold 2.
+Copyright 2021 DeepMind Technologies Limited.
+Licensed under the Apache License, Version 2.0.
+https://github.com/google-deepmind/alphafold/tree/c77e5d2a8961d1a353632c462914ff0a32a950f6
+
+The TypeScript versions use JavaScript arrays, typed arrays and explicit
+validation. Their APIs, coordinate readers and memory layouts are adapted for
+Node.js and web browsers.
+
+Example data in examples/hemoglobin
+AlphaFold Protein Structure Database, Google DeepMind and EMBL-EBI.
+Human hemoglobin subunit alpha, AF-P69905-F1, version 6.
+https://alphafold.ebi.ac.uk/entry/P69905
+The three downloaded data files are distributed unchanged under CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+
+Jumper et al. Highly accurate protein structure prediction with AlphaFold.
+Nature 596, 583–589 (2021). https://doi.org/10.1038/s41586-021-03819-2
+Varadi et al. AlphaFold Protein Structure Database in 2024.
+Nucleic Acids Research 52, D368–D375 (2024). https://doi.org/10.1093/nar/gkad1011

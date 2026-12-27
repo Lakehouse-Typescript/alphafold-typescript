@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:"
+    />
+    <title>AlphaFold structure report</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #162f38;
+        --muted: #506873;
+        --line: #d6e1df;
+        --paper: #fff;
+        --accent: #006853;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f6f5;
+        color: var(--ink);
+        font:
+          15px/1.5 "Inter",
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        width: min(1160px, 94%);
+        margin: auto;
+        padding: 26px 0 22px;
+      }
+      header,
+      .row,
+      .legend,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      header {
+        font-weight: 650;
+        letter-spacing: -0.3px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand svg {
+        height: 28px;
+        width: 28px;
+      }
+      .tag,
+      footer,
+      .label,
+      small {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 400;
+        letter-spacing: 0;
+      }
+      .tag {
+        font-family: ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+      }
+      h1 {
+        font-weight: 550;
+        letter-spacing: -1.4px;
+        line-height: 1.13;
+        font-size: clamp(29px, 3.4vw, 44px);
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #sub {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .intro {
+        margin: 30px 0 24px;
+        align-items: end;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.4px;
+        margin: 0;
+        font-weight: 600;
+      }
+      .stats {
+        display: flex;
+        gap: 26px;
+        flex-wrap: wrap;
+      }
+      .stats b {
+        display: block;
+        font-size: 28px;
+        line-height: 1.1;
+        font-weight: 550;
+        letter-spacing: -0.9px;
+      }
+      .stats small {
+        display: block;
+        margin-top: 4px;
+      }
+      .views {
+        display: grid;
+        grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
+        gap: 16px;
+      }
+      .views.single {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        background: var(--paper);
+        border: 1px solid var(--line);
+        padding: 19px 22px 16px;
+        border-radius: 15px;
+        min-width: 0;
+      }
+      .panel .row {
+        min-height: 32px;
+      }
+      #trace-panel,
+      #map-panel {
+        display: flex;
+        flex-direction: column;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        border-radius: 4px;
+        touch-action: none;
+      }
+      #trace {
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        cursor: grab;
+      }
+      #trace:active {
+        cursor: grabbing;
+      }
+      .stage {
+        min-height: 300px;
+        flex: 1;
+        position: relative;
+        background: radial-gradient(ellipse at center, #f5f9ff, white 69%);
+      }
+      button {
+        color: var(--ink);
+        border: 1px solid #ccdad9;
+        border-radius: 7px;
+        background: white;
+        padding: 6px 10px;
+        cursor: pointer;
+        font: inherit;
+        font-size: 12px;
+      }
+      button:hover {
+        background: #eef5f2;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--muted);
+        justify-content: start;
+        gap: 7px 16px;
+        margin: 9px 0 1px;
+      }
+      .legend span {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      i {
+        height: 9px;
+        width: 9px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      output {
+        font-family: ui-monospace, monospace;
+        font-size: 12px;
+        color: var(--accent);
+        overflow-wrap: anywhere;
+      }
+      #map-panel {
+        align-items: stretch;
+      }
+      #map {
+        margin: 12px auto 10px;
+        max-width: 355px;
+        aspect-ratio: 1;
+        cursor: crosshair;
+      }
+      #map-detail {
+        display: block;
+        min-height: 20px;
+        text-align: center;
+      }
+      .scale {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 4px auto 0;
+        width: min(355px, 100%);
+      }
+      .bar {
+        flex: 1;
+        height: 7px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #034f4a, #40ad94, #d3eee1, #fcfcf6);
+      }
+      #profile-panel {
+        margin-top: 16px;
+      }
+      #profile {
+        height: 112px;
+        cursor: crosshair;
+        margin-top: 10px;
+      }
+      footer {
+        margin: 15px 4px 0;
+        gap: 5px;
+      }
+      a {
+        color: inherit;
+      }
+      @media (max-width: 795px) {
+        .views {
+          grid-template-columns: 1fr;
+        }
+        .stats {
+          gap: 20px;
+        }
+        .intro {
+          gap: 18px;
+          margin: 21px 0;
+        }
+        .panel {
+          padding: 16px;
+        }
+        .stage {
+          min-height: 310px;
+        }
+        .stats b {
+          font-size: 24px;
+        }
+        main {
+          padding-top: 16px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+      }
+      @media print {
+        .panel {
+          break-inside: avoid;
+        }
+        button,
+        .tag {
+          display: none;
+        }
+        main {
+          width: 100%;
+        }
+        body {
+          background: white;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path
+              d="M5 22C1 19 3 10 8 9s9 15 15 14 7-9 3-13"
+              stroke="#128875"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <path
+              d="M5 10C1 13 3 22 8 23s9-15 15-14 7 9 3 13"
+              stroke="#155ab8"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+          </svg>
+          AlphaFold <span class="label">/ &nbsp; Structure report</span>
+        </div>
+        <span class="tag">Offline report</span>
+      </header>
+      <div class="intro row">
+        <div>
+          <h1 id="title"></h1>
+          <p id="sub"></p>
+        </div>
+        <div class="stats" id="metrics"></div>
+      </div>
+      <div class="views" id="views">
+        <section class="panel" id="trace-panel">
+          <div class="row">
+            <h2>Structure trace</h2>
+            <button id="reset">Reset view</button>
+          </div>
+          <div class="stage">
+            <canvas
+              id="trace"
+              aria-describedby="point"
+              tabindex="0"
+              aria-label="3D structure. Drag or press arrow keys to rotate. Use plus and minus to zoom."
+            ></canvas>
+          </div>
+          <div class="row">
+            <small>Rotate with drag or arrows · Zoom with scroll or +/−</small
+            ><output id="point"></output>
+          </div>
+          <div class="legend">
+            <span><i style="background: #0053d6"></i>90–100</span
+            ><span><i style="background: #27b9e7"></i>70–90</span
+            ><span><i style="background: #f0c631"></i>50–70</span
+            ><span><i style="background: #f58235"></i>Below 50</span>
+          </div>
+        </section>
+        <section class="panel" id="map-panel">
+          <div class="row">
+            <h2>Predicted aligned error</h2>
+            <small id="dimensions"></small>
+          </div>
+          <canvas
+            id="map"
+            aria-describedby="map-detail"
+            tabindex="0"
+            aria-label="Aligned error matrix. Use the arrow keys to inspect rows and columns."
+          ></canvas>
+          <output id="map-detail"></output>
+          <div class="scale">
+            <span>0 Å</span>
+            <div class="bar"></div>
+            <span id="ceiling"></span>
+          </div>
+        </section>
+      </div>
+      <section class="panel" id="profile-panel">
+        <div class="row">
+          <h2 id="profile-title">Confidence by residue</h2>
+          <output id="profile-detail"></output>
+        </div>
+        <canvas
+          id="profile"
+          aria-describedby="profile-detail"
+          tabindex="0"
+          aria-label="pLDDT scores from 0 to 100. Use left or right arrow keys to inspect a position."
+        ></canvas>
+      </section>
+      <footer>
+        <span
+          >pLDDT measures local confidence on a 0–100 scale. Lower aligned error
+          indicates greater confidence.</span
+        ><span id="credit"></span>
+      </footer>
+    </main>
+    <script type="application/json" id="data">
+      /*DATA*/
+    </script>
+    <script type="module">
+      /*VIEWER*/
+    </script>
+  </body>
+</html>

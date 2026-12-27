@@ -1,0 +1,62 @@
+{
+  "name": "alphafold-typescript",
+  "version": "0.1.0",
+  "description": "Read AlphaFold structures, compute confidence metrics, and inspect predictions in Node.js and browsers.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./errors": {
+      "types": "./dist/error-catalog.d.ts",
+      "default": "./dist/error-catalog.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "alphafold-ts": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "LICENSE",
+    "NOTICE",
+    "FEATURES.md",
+    "reference/README.md"
+  ],
+  "keywords": [
+    "alphafold",
+    "alphafold-db",
+    "pdb",
+    "mmcif",
+    "plddt",
+    "pae",
+    "typescript"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/build.mjs",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.examples.json",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "coverage": "npm run build && node --experimental-test-coverage --test-coverage-include=\"dist/*.js\" --test test/*.test.mjs",
+    "demo": "npm run build && node examples/inspect.mjs",
+    "prepack": "npm run build",
+    "format": "prettier --write src examples/*.ts examples/*.mjs test/*.mjs reference/*.mjs scripts/*.mjs package.json tsconfig*.json"
+  },
+  "devDependencies": {
+    "@types/node": ">=20",
+    "prettier": ">=3",
+    "typescript": ">=5.9"
+  }
+}
