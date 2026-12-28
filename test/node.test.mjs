@@ -212,6 +212,24 @@ test("CLI report creation preserves existing files and sends errors to stderr", 
   }
 });
 
+test("CLI validates file arguments before consuming input", () => {
+  for (const [args, message] of [
+    [["report", "-"], /--out/],
+    [["report", "-", "--out", "result.txt"], /--out/],
+    [["pdb", "-", "--out", "report.html"], /--out/],
+    [["inspect", "-", "--model", "0"], /--model/],
+    [["inspect", "-", "--rank", "9007199254740992"], /--rank/],
+    [["inspect", "-", "--confidence="], /--confidence/],
+    [["inspect", "-", "--summary="], /--summary/],
+    [["inspect", "-", "--pae="], /--pae/],
+  ]) {
+    const result = cli(args, "invalid input");
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, message);
+  }
+});
+
 test("CLI scores exported heads and feeds the resulting JSON to inspect", () => {
   const heads = {
     predicted_lddt: {

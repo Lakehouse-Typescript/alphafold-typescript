@@ -46,7 +46,15 @@ alphafold-ts report job-directory --out result.html --title "Model review"
 
 `rank` is a zero-based result index. `model` is the coordinate model number inside a PDB or mmCIF file, typically 1. The default is the first encountered model. Explicit file paths for `confidence`, `pae` and `summary` override discovered paths. Automatic selection asks for a specific file when multiple entries match.
 
-`renderReport(result, { title, credit })` returns a self-contained HTML string. The CLI writes a new file with exclusive creation. Arrow keys rotate the trace and navigate the profile or error matrix. The normalized view uses one representative point per residue and a smooth guide through nearby backbone positions. Chain boundaries and coordinate gaps split the trace. The chart uses array positions along its horizontal axis and identifies the source residue in the readout. Large matrices use up to 1,536 display pixels per side, with original values in the readout.
+`renderReport(result, { title, credit })` returns a self-contained HTML string. The CLI writes a new file with exclusive creation. Choose a point, bar or matrix cell with a tap or mouse pointer.
+
+| Focus | Keyboard controls |
+| --- | --- |
+| Structure trace | Arrow keys rotate, + and − zoom, and Shift with an arrow key selects a point. Home and End select the first and last points. |
+| Confidence profile | Arrow keys move between positions. Home and End jump to either end. |
+| Error matrix | Arrow keys move between cells. Home and End jump to the first and last columns of the current row. |
+
+The normalized view uses one representative point per residue and a smooth guide through nearby backbone positions. Chain boundaries and coordinate gaps split the trace. The chart uses array positions along its horizontal axis and identifies the source residue in the readout. Large matrices use up to 1,536 display pixels per side, with original values in the readout.
 
 ## Confidence calculations
 
@@ -83,4 +91,4 @@ The [AlphaFold confidence functions](https://github.com/google-deepmind/alphafol
 
 `listPredictions(id, options)` reads the metadata for a UniProt accession or database entry. `loadPrediction(id, options)` returns `{ entry, prediction }`. The default format is mmCIF with PDB fallback. Set `format` to choose one, `entryId` for a fragment, or `includePae` and `includeConfidence` to select sidecars.
 
-Each request accepts `signal`, a custom `fetch`, `timeoutMs` (30,000 by default) and `maxBytes` (128 MiB per response). The client follows published file paths on the AlphaFold Database origin. Transport and cancellation errors keep their platform types. `AlphaFoldError.code` identifies invalid, inconsistent, unsupported, missing, ambiguous, oversized and HTTP error cases. The CLI returns status 1 on failure and writes diagnostics to standard error.
+Each request accepts `signal`, a custom `fetch`, `timeoutMs` (30,000 by default) and `maxBytes` (128 MiB per response). The client follows published file paths on the AlphaFold Database origin. The deadline covers the response headers and body. A timeout raises `TimeoutError`, and caller cancellation preserves the signal’s reason. Import `AlphaFoldError` from `alphafold-typescript/errors` or the main package. Its `code` identifies invalid, inconsistent, unsupported, missing, ambiguous, oversized and HTTP error cases. The CLI returns status 1 on failure and writes diagnostics to standard error.

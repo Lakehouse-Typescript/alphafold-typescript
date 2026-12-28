@@ -167,3 +167,70 @@ test("HTTP status, invalid identifiers, caller cancellation and timeout stay dis
   controller.abort();
   await assert.rejects(pending, { name: "AbortError" });
 });
+
+test(
+  "a custom transport that ignores the deadline releases its late response",
+  { timeout: 3000 },
+  async () => {
+    let finish;
+    const response = new Promise((resolve) => {
+      finish = resolve;
+    });
+    let notified = false;
+    const request = listPredictions("TEST", {
+      fetch: (_, { signal }) => {
+        signal.onabort = () => {
+          notified = true;
+        };
+        return response;
+      },
+      timeoutMs: 5,
+    });
+    await assert.rejects(request, { name: "TimeoutError" });
+    assert.ok(notified);
+    let cancelled = false;
+    finish(
+      new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true;
+          },
+        }),
+      ),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.equal(cancelled, true);
+  },
+);
+
+test(
+  "cancelling a pending body read preserves the caller's reason",
+  { timeout: 3000 },
+  async () => {
+    const controller = new AbortController();
+    const reason = new Error("Closed the view");
+    let cancelled;
+    const response = new Response(
+      new ReadableStream(
+        {
+          pull() {
+            if (response.body.locked) controller.abort(reason);
+          },
+          cancel(value) {
+            cancelled = value;
+          },
+        },
+        { highWaterMark: 0 },
+      ),
+    );
+    await assert.rejects(
+      listPredictions("TEST", {
+        fetch: async () => response,
+        signal: controller.signal,
+      }),
+      (error) => error === reason,
+    );
+    assert.equal(cancelled, reason);
+    assert.equal(response.body.locked, false);
+  },
+);

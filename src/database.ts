@@ -120,12 +120,17 @@ async function download(url: string, options: RequestOptions, json: boolean) {
   const timeout = integer(options.timeoutMs ?? 30000, "timeoutMs", 1);
   check(timeout <= 2147483647, "timeoutMs must fit in a signed 32-bit integer");
   const controller = new AbortController();
-  const cancel = () => controller.abort(options.signal?.reason);
+  const { signal } = controller;
+  let interrupt: (() => void) | undefined;
+  const abort = (reason: unknown) => {
+    controller.abort(reason);
+    interrupt?.();
+  };
+  const cancel = () => abort(options.signal?.reason);
   options.signal?.throwIfAborted();
   options.signal?.addEventListener("abort", cancel, { once: true });
   const timer = setTimeout(
-    () =>
-      controller.abort(new DOMException("Request timed out", "TimeoutError")),
+    () => abort(new DOMException("Request timed out", "TimeoutError")),
     timeout,
   );
   const headers: Record<string, string> = {
@@ -135,21 +140,31 @@ async function download(url: string, options: RequestOptions, json: boolean) {
     headers["User-Agent"] = "alphafold-typescript/0.1.0";
   try {
     const fetch = options.fetch ?? globalThis.fetch;
-    const response = await fetch(url, {
-      signal: controller.signal,
-      headers,
-      redirect: "error",
-      credentials: "omit",
+    // An injected transport may ignore the signal or resolve after cancellation.
+    const response = await new Promise<Response>((resolve, reject) => {
+      interrupt = () => reject(signal.reason);
+      const pending = fetch(url, {
+        signal,
+        headers,
+        redirect: "error",
+        credentials: "omit",
+      });
+      Promise.resolve(pending).then((res) => {
+        if (signal.aborted)
+          void res.body?.cancel(signal.reason).catch(() => {});
+        else resolve(res);
+      }, reject);
     });
-    if (!response.ok) {
-      await response.body?.cancel();
+    if (signal.aborted || !response.ok) {
+      void response.body?.cancel(signal.reason).catch(() => {});
+      signal.throwIfAborted();
       throw new AlphaFoldError(
         response.status === 404 ? "MISSING_DATA" : "HTTP_ERROR",
         "HTTP " + response.status + " for " + url,
       );
     }
     if (Number(response.headers.get("content-length")) > limit) {
-      await response.body?.cancel();
+      void response.body?.cancel().catch(() => {});
       throw new AlphaFoldError(
         "SIZE_LIMIT",
         "Response exceeds " + limit + " bytes",
@@ -157,12 +172,16 @@ async function download(url: string, options: RequestOptions, json: boolean) {
     }
     check(response.body, "Empty response for " + url, "MISSING_DATA");
     const reader = response.body.getReader();
+    interrupt = () => {
+      void reader.cancel(signal.reason).catch(() => {});
+    };
     const decoder = new TextDecoder("utf-8", { fatal: true });
     let count = 0,
       text = "";
     try {
       for (;;) {
         const { done, value } = await reader.read();
+        signal.throwIfAborted();
         if (done) break;
         count += value.byteLength;
         check(
@@ -174,7 +193,7 @@ async function download(url: string, options: RequestOptions, json: boolean) {
       }
       return text + decoder.decode();
     } finally {
-      await reader.cancel().catch(() => {});
+      void reader.cancel().catch(() => {});
       reader.releaseLock();
     }
   } finally {

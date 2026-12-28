@@ -20,7 +20,7 @@ import {
   readText,
   type ReadOptions,
 } from "./node.js";
-import { check, parseJson } from "./validation.js";
+import { check, integer, parseJson } from "./validation.js";
 import { renderReport } from "./report.js";
 
 const help = `alphafold-ts · inspect existing AlphaFold predictions
@@ -282,18 +282,26 @@ async function main() {
   }
   const options: ReadOptions = {};
   for (const key of ["confidence", "pae", "summary"] as const)
-    if (values[key] !== undefined) options[key] = values[key];
+    if (values[key] !== undefined) {
+      check(values[key].length, "--" + key + " requires a file path");
+      options[key] = values[key];
+    }
   for (const key of ["model", "rank"] as const)
     if (values[key] !== undefined) {
       check(/^\d+$/.test(values[key]), "--" + key + " requires an integer");
-      options[key] = Number(values[key]);
+      options[key] = integer(
+        Number(values[key]),
+        "--" + key,
+        key === "model" ? 1 : 0,
+      );
     }
-  const prediction = await readPrediction(path, options);
+  // Validate the destination before consuming a potentially long stdin stream.
   if (cmd === "pdb") {
     check(
       values.out && /\.pdb$/i.test(values.out),
       "Pass --out with a new .pdb file",
     );
+    const prediction = await readPrediction(path, options);
     check(
       prediction.structure,
       "PDB export requires coordinates",
@@ -318,6 +326,7 @@ async function main() {
       values.out && /\.html?$/i.test(values.out),
       "Pass --out with a new .html file",
     );
+    const prediction = await readPrediction(path, options);
     const title =
       values.title ?? (path === "-" ? "Prediction" : basename(path));
     await writeFile(values.out, renderReport(prediction, { title }), {
@@ -326,7 +335,7 @@ async function main() {
     console.log("Saved " + values.out);
     return;
   }
-  print(prediction);
+  print(await readPrediction(path, options));
 }
 
 main().catch((error: unknown) => {

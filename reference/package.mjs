@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   copyFileSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -31,17 +32,16 @@ try {
     "README.md",
     "FEATURES.md",
     "dist/cli.js",
+    "dist/error-catalog.d.ts",
+    "dist/error-catalog.js",
+    "dist/index.d.ts",
     "dist/index.js",
+    "dist/node.d.ts",
     "dist/node.js",
     "dist/report.html",
     "dist/viewer.js",
   ])
     assert.ok(paths.has(name), "Missing file " + name);
-  const readme = readFileSync(join(root, "README.md"), "utf8");
-  for (const [, target] of readme.matchAll(/\]\(([^)]+)\)/g)) {
-    if (!/^(https?:|#)/.test(target))
-      assert.ok(paths.has(target.split("#")[0]), "Missing link " + target);
-  }
   writeFileSync(
     join(cwd, "package.json"),
     JSON.stringify({ type: "module", private: true }),
@@ -54,7 +54,17 @@ try {
     "--no-audit",
     "./" + pack.filename,
   ]);
-  copyFileSync(join(root, "examples/confidence.ts"), join(cwd, "consumer.ts"));
+  const pkg = join(cwd, "node_modules/alphafold-typescript");
+  const readme = readFileSync(join(pkg, "README.md"), "utf8");
+  for (const [, target] of readme.matchAll(/\]\(([^)]+)\)/g)) {
+    if (!/^(https?:|#)/.test(target))
+      assert.ok(
+        existsSync(join(pkg, target.split("#")[0])),
+        "Missing link " + target,
+      );
+  }
+  copyFileSync(join(pkg, "examples/confidence.ts"), join(cwd, "consumer.ts"));
+  copyFileSync(join(root, "test/imports.ts"), join(cwd, "imports.ts"));
   run(join(root, "node_modules/.bin/tsc"), [
     "--target",
     "ES2022",
@@ -62,9 +72,10 @@ try {
     "--module",
     "NodeNext",
     "consumer.ts",
+    "imports.ts",
   ]);
-  assert.match(run(process.execPath, ["consumer.js"]), /^62.5/);
-  const pkg = join(cwd, "node_modules/alphafold-typescript");
+  assert.match(run(process.execPath, ["consumer.js"]), /^62\.5\b/);
+  run(process.execPath, ["imports.js"]);
   const cli = join(cwd, "node_modules/.bin/alphafold-ts");
   assert.match(
     run(process.execPath, [join(pkg, "examples/inspect.mjs")]),

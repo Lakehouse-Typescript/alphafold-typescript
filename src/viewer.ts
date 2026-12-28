@@ -64,6 +64,8 @@ const hasScores = scores.some((x) => x !== null);
 el("map-panel").hidden = !pae;
 el("trace-panel").hidden = !points.length;
 el("profile-panel").hidden = !hasScores;
+if (!points.length && hasScores) el("profile-panel").append(el("legend"));
+el("unscored").hidden = !scores.includes(null);
 if (!pae || !points.length) el("views").classList.add("single");
 if (data.axis === "Atom") text("profile-title", "Confidence by atom");
 const clamp = (v: number, min: number, max: number) =>
@@ -96,6 +98,8 @@ let active = 0,
   pitch = -0.28,
   zoom = 1;
 let projected: number[][] = [];
+let traceImage: ImageData | undefined;
+let markerRadius = 5;
 const center = [0, 1, 2].map(
   (k) => points.reduce((sum, p) => sum + p.xyz[k], 0) / points.length,
 );
@@ -104,6 +108,7 @@ const radius = coords.reduce((r, p) => Math.max(r, Math.hypot(...p)), 1);
 function drawTrace() {
   if (!points.length) return;
   const { ctx, w, h } = surface(trace);
+  if (!w || !h) return;
   const ca = Math.cos(angle),
     sa = Math.sin(angle),
     cb = Math.cos(pitch),
@@ -216,10 +221,19 @@ function drawTrace() {
       }
     }
   }
-  ctx.putImageData(pixels, 0, 0);
+  traceImage = pixels;
+  markerRadius = Math.max(5, thickness * 0.55);
+  drawMarker();
+}
+
+// Moving the selection only changes the marker on the current projection.
+function drawMarker() {
+  if (!traceImage) return;
+  const ctx = trace.getContext("2d")!;
+  ctx.putImageData(traceImage, 0, 0);
   const [x, y] = projected[active];
   ctx.beginPath();
-  ctx.arc(x, y, Math.max(5, thickness * 0.55), 0, 2 * Math.PI);
+  ctx.arc(x, y, markerRadius, 0, 2 * Math.PI);
   ctx.fillStyle = color(scores[active]);
   ctx.fill();
   ctx.lineWidth = 5;
@@ -336,8 +350,10 @@ function drawMap() {
   );
 }
 function select(index: number) {
-  active = clamp(index, 0, scores.length - 1);
-  drawTrace();
+  const next = clamp(index, 0, scores.length - 1);
+  if (next === active) return;
+  active = next;
+  drawMarker();
   drawProfile();
 }
 function selectPair(i: number, j: number) {
@@ -346,19 +362,30 @@ function selectPair(i: number, j: number) {
   if (!data.tokenLabels && scores.length === pae!.length) select(col);
   drawMap();
 }
-map.addEventListener("pointermove", (e) =>
+map.onpointerdown = map.onpointermove = (e) =>
   selectPair(
     Math.floor((e.offsetY / map.clientHeight) * pae!.length),
     Math.floor((e.offsetX / map.clientWidth) * pae!.length),
-  ),
-);
-profile.addEventListener("pointermove", (e) =>
+  );
+profile.onpointerdown = profile.onpointermove = (e) =>
   select(
     Math.floor(((e.offsetX - 31) / (profile.clientWidth - 41)) * scores.length),
-  ),
-);
+  );
+function selectNearest(e: PointerEvent) {
+  let nearest = 22,
+    next = active;
+  for (const [i, [x, y]] of projected.entries()) {
+    const d = Math.hypot(e.offsetX - x, e.offsetY - y);
+    if (d < nearest) {
+      nearest = d;
+      next = i;
+    }
+  }
+  select(next);
+}
 let drag: number[] | null = null;
 trace.onpointerdown = (e) => {
+  selectNearest(e);
   drag = [e.clientX, e.clientY];
   trace.setPointerCapture(e.pointerId);
 };
@@ -371,21 +398,7 @@ trace.onpointermove = (e) => {
     pitch += (e.clientY - drag[1]) * 0.012;
     drag = [e.clientX, e.clientY];
     drawTrace();
-  } else {
-    let nearest = 22,
-      next = active;
-    for (let i = 0; i < projected.length; i++) {
-      const d = Math.hypot(
-        e.offsetX - projected[i][0],
-        e.offsetY - projected[i][1],
-      );
-      if (d < nearest) {
-        nearest = d;
-        next = i;
-      }
-    }
-    if (next !== active) select(next);
-  }
+  } else selectNearest(e);
 };
 trace.addEventListener(
   "wheel",
@@ -408,6 +421,13 @@ for (const c of [trace, profile, map])
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const dx = Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft");
     const dy = Number(e.key === "ArrowDown") - Number(e.key === "ArrowUp");
+    if (e.key === "Home" || e.key === "End") {
+      const first = e.key === "Home";
+      if (c === map) selectPair(row, first ? 0 : pae!.length - 1);
+      else select(first ? 0 : scores.length - 1);
+      e.preventDefault();
+      return;
+    }
     if (c === trace && ["+", "=", "-"].includes(e.key)) {
       zoom = clamp(zoom * (e.key === "-" ? 0.85 : 1.15), 0.3, 6);
       drawTrace();
@@ -416,13 +436,12 @@ for (const c of [trace, profile, map])
     }
     if (!dx && !dy) return;
     e.preventDefault();
-    if (c === trace) {
+    if (c === trace && !e.shiftKey) {
       angle += 0.14 * dx;
       pitch += 0.14 * dy;
       drawTrace();
-    }
-    if (c === profile) select(active + dx + dy);
-    if (c === map) selectPair(row + dy, col + dx);
+    } else if (c === map) selectPair(row + dy, col + dx);
+    else select(active + dx + dy);
   };
 const resize = () => {
   drawTrace();

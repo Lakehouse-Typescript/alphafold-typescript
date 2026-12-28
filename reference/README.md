@@ -6,8 +6,8 @@ Run these commands from a source checkout after `npm ci` and `npm run build`.
 | --- | --- |
 | `npm test` | Offline unit and integration tests, the small numerical fixture, local files, database responses and CLI behavior |
 | `npm run typecheck` | Strict TypeScript checks for library and example code |
-| `node reference/package.mjs` | Fresh npm archive, offline installation, declarations, example execution, installed CLI and report output |
-| `node reference/browser.mjs` | ES modules in headless Chrome, PDB round trip and standalone report initialization. Set `CHROME` to choose the executable |
+| `npm run test:package` | Fresh npm archive, offline installation, documentation links, declarations, public errors, examples, installed CLI and report output |
+| `npm run test:browser` | ES modules in headless Chrome, PDB round trip and interactive report controls. Set `CHROME` to choose the executable |
 | `node dist/cli.js db P69905 --json` | Live metadata, coordinates, confidence and PAE from the AlphaFold Database |
 
 ## Numerical parity

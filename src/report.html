@@ -147,7 +147,7 @@
         display: block;
         width: 100%;
         border-radius: 4px;
-        touch-action: none;
+        touch-action: pinch-zoom;
       }
       #trace {
         height: 100%;
@@ -195,11 +195,14 @@
         border-radius: 50%;
         display: inline-block;
       }
+      output,
+      #credit {
+        overflow-wrap: anywhere;
+      }
       output {
         font-family: ui-monospace, monospace;
         font-size: 12px;
         color: var(--accent);
-        overflow-wrap: anywhere;
       }
       #map-panel {
         align-items: stretch;
@@ -237,6 +240,7 @@
         height: 112px;
         cursor: crosshair;
         margin-top: 10px;
+        touch-action: pan-y pinch-zoom;
       }
       footer {
         margin: 15px 4px 0;
@@ -329,18 +333,23 @@
               id="trace"
               aria-describedby="point"
               tabindex="0"
-              aria-label="3D structure. Drag or press arrow keys to rotate. Use plus and minus to zoom."
+              aria-label="3D structure. Drag or press arrow keys to rotate. Use plus and minus to zoom. Shift with arrows selects a point. Home and End select the first and last points."
             ></canvas>
           </div>
           <div class="row">
-            <small>Rotate with drag or arrows · Zoom with scroll or +/−</small
+            <small
+              >Rotate with drag or arrows · Zoom with scroll or +/− · Select
+              with tap or Shift + arrows</small
             ><output id="point"></output>
           </div>
-          <div class="legend">
+          <div class="legend" id="legend">
             <span><i style="background: #0053d6"></i>90–100</span
             ><span><i style="background: #27b9e7"></i>70–90</span
             ><span><i style="background: #f0c631"></i>50–70</span
-            ><span><i style="background: #f58235"></i>Below 50</span>
+            ><span><i style="background: #f58235"></i>Below 50</span
+            ><span id="unscored"
+              ><i style="background: #899aa5"></i>Unscored</span
+            >
           </div>
         </section>
         <section class="panel" id="map-panel">
@@ -352,7 +361,7 @@
             id="map"
             aria-describedby="map-detail"
             tabindex="0"
-            aria-label="Aligned error matrix. Use the arrow keys to inspect rows and columns."
+            aria-label="Aligned error matrix. Tap or use the arrow keys to inspect rows and columns. Home and End select the first and last columns."
           ></canvas>
           <output id="map-detail"></output>
           <div class="scale">
@@ -371,7 +380,7 @@
           id="profile"
           aria-describedby="profile-detail"
           tabindex="0"
-          aria-label="pLDDT scores from 0 to 100. Use left or right arrow keys to inspect a position."
+          aria-label="pLDDT scores from 0 to 100. Tap or use left or right arrow keys to inspect a position. Home and End select the first and last positions."
         ></canvas>
       </section>
       <footer>

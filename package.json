@@ -57,6 +57,8 @@
     "build": "tsc -p tsconfig.json && node scripts/build.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.examples.json",
     "test": "npm run build && node --test test/*.test.mjs",
+    "test:package": "node reference/package.mjs",
+    "test:browser": "npm run build && node reference/browser.mjs",
     "coverage": "npm run build && node --experimental-test-coverage --test-coverage-include=\"dist/*.js\" --test test/*.test.mjs",
     "demo": "npm run build && node examples/inspect.mjs",
     "prepack": "npm run build",
