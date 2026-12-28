@@ -2,9 +2,11 @@
 
 Explore existing AlphaFold predictions in Node.js and the browser. This independent TypeScript library reads structure and confidence files and turns them into an interactive HTML report.
 
+Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+
 ## Quick start
 
-Use Node.js 20+ in this checkout. The [inspection example](examples/inspect.mjs) reads the [bundled hemoglobin prediction](examples/hemoglobin) from disk.
+In this checkout, the [inspection example](examples/inspect.mjs) reads the [bundled hemoglobin prediction](examples/hemoglobin) from disk.
 
 ```sh
 npm ci
