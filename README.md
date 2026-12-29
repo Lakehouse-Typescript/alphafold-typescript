@@ -1,12 +1,12 @@
-# AlphaFold TypeScript — Prediction files and confidence reports
+# AlphaFold TypeScript
 
-Explore existing AlphaFold predictions in Node.js and the browser. This independent TypeScript library reads structure and confidence files and turns them into an interactive HTML report.
+Explore an existing AlphaFold prediction in Node.js or a browser. This independent TypeScript library turns structure and confidence files into a self-contained HTML report.
 
 Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
-In this checkout, the [inspection example](examples/inspect.mjs) reads the [bundled hemoglobin prediction](examples/hemoglobin) from disk.
+The [inspection example](examples/inspect.mjs) reads the [bundled hemoglobin prediction](examples/hemoglobin). Run it from the repository root, then generate the report.
 
 ```sh
 npm ci
@@ -14,13 +14,13 @@ npm run demo
 node examples/report.mjs
 ```
 
-The demo reports 142 residues and 1,077 atoms. Open `hemoglobin.html` to rotate the trace and explore the confidence charts. The standalone report keeps the data on your device.
+The terminal shows 142 residues and 1,077 atoms. Open `hemoglobin.html` to rotate the 3D trace and inspect the confidence scores offline. Your data stays on your device.
 
-Use Tab to focus a chart, the arrow keys to explore it and + or − to zoom the 3D view.
+Press `Tab` to focus a chart. Use the arrow keys to explore it and `+` or `−` to zoom the 3D view.
 
 ## Install in another project
 
-Run `npm pack` here. In the consuming project, run `npm install /path/to/alphafold-typescript-0.1.0.tgz`. The package includes ES modules, TypeScript declarations, a command-line tool and the example data.
+Run `npm pack` at the repository root, then install the archive in your project with `npm install /path/to/alphafold-typescript-0.1.0.tgz`. It includes ES modules, TypeScript declarations, the CLI and the example data.
 
 ## Explore the examples
 

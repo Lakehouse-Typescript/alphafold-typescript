@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from "node:module";
 import { parseArgs } from "node:util";
 import { writeFile } from "node:fs/promises";
 import { basename } from "node:path";
@@ -25,7 +26,7 @@ import { renderReport } from "./report.js";
 
 const help = `alphafold-ts · inspect existing AlphaFold predictions
 
-Usage
+Usage:
   alphafold-ts inspect <file|directory|-> [options] [--json]
   alphafold-ts db <accession|model-id> [--list] [--entry <id>] [--json]
   alphafold-ts rank <file|directory|-> [--json]
@@ -42,6 +43,9 @@ Local files
   --rank <index>        Select a directory result, starting at 0
   --title <text>        Choose the offline report title
   -                     Read one uncompressed file from standard input
+
+  -h, --help            Show this help
+      --version         Print the package version
 
 Examples
   alphafold-ts inspect examples/hemoglobin
@@ -147,6 +151,11 @@ function summaryLines(value: PredictionSummary) {
 }
 
 async function main() {
+  if (process.argv.length === 3 && process.argv[2] === "--version") {
+    const { version } = createRequire(import.meta.url)("../package.json") as { version: string };
+    console.log(version);
+    return;
+  }
   const {
     values,
     positionals: [cmd, ...args],
@@ -339,8 +348,11 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
+  if (error instanceof Error && "code" in error && error.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+    error.message = error.message.split(". To specify a positional argument")[0] + "\nRun alphafold-ts --help for usage.";
+  }
   console.error(
-    "alphafold-ts — " +
+    "alphafold-ts: " +
       (error instanceof Error ? error.message : String(error)),
   );
   process.exitCode = 1;
