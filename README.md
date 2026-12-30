@@ -2,7 +2,7 @@
 
 Explore an existing AlphaFold prediction in Node.js or a browser. This independent TypeScript library turns structure and confidence files into a self-contained HTML report.
 
-Node.js 20+ · [Quick start](#quick-start) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -27,6 +27,12 @@ Run `npm pack` at the repository root, then install the archive in your project 
 - [Generate a report](examples/report.mjs) from local files.
 - [Read the API guide](FEATURES.md) for supported formats and browser usage.
 - [Check the reference results](reference/README.md) or run `npm test` with the local fixtures.
+
+## Command line
+
+After `npm run build`, use `node dist/cli.js --help` for options or `node dist/cli.js --version` to check the version. The installed command is `alphafold-ts`.
+
+For a text summary of the bundled prediction, run `node dist/cli.js inspect examples/hemoglobin`. Compare the 142 residues with the positions in the interactive report.
 
 ## License
 
