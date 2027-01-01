@@ -18,7 +18,7 @@ Import the pure TypeScript functions from `alphafold-typescript`. The `alphafold
 
 JSON readers accept text or decoded data. Coordinates are in angstroms. JavaScript array offsets start at zero. Residue numbers in the source data retain their original values.
 
-In [AlphaFold 3](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md), pLDDT is per atom, while PAE is per token. A token can represent a residue or an individual atom. The entry at row i and column j is the error for j after alignment on i. The two directions can differ. The library validates each dimension separately. A summary score of `null` represents an unavailable metric.
+In [AlphaFold 3](https://github.com/google-deepmind/alphafold3/blob/main/docs/output.md), pLDDT is per atom, while PAE is per token. A token can represent a residue or an individual atom. The entry at row i and column j is the error for j after alignment on i. The two directions can differ. The library validates each dimension separately. A `null` summary score identifies a metric with an unspecified value.
 
 ## Files and command line
 
@@ -91,4 +91,4 @@ The [AlphaFold confidence functions](https://github.com/google-deepmind/alphafol
 
 `listPredictions(id, options)` reads the metadata for a UniProt accession or database entry. `loadPrediction(id, options)` returns `{ entry, prediction }`. The default format is mmCIF with PDB fallback. Set `format` to choose one, `entryId` for a fragment, or `includePae` and `includeConfidence` to select sidecars.
 
-Each request accepts `signal`, a custom `fetch`, `timeoutMs` (30,000 by default) and `maxBytes` (128 MiB per response). The client follows published file paths on the AlphaFold Database origin. The deadline covers the response headers and body. A timeout raises `TimeoutError`, and caller cancellation preserves the signal’s reason. Import `AlphaFoldError` from `alphafold-typescript/errors` or the main package. Its `code` identifies invalid, inconsistent, unsupported, missing, ambiguous, oversized and HTTP error cases. The CLI returns status 1 on failure and writes diagnostics to standard error.
+Each request accepts `signal`, a custom `fetch`, `timeoutMs` (30,000 by default) and `maxBytes` (128 MiB per response). The client follows published file paths on the AlphaFold Database origin. The deadline covers the response headers and body. A timeout raises `TimeoutError`, and caller cancellation preserves the signal’s reason. Import `AlphaFoldError` from `alphafold-typescript/errors` or the main package. Its `code` distinguishes validity, consistency, feature support, required inputs, ambiguity, size limits and HTTP errors. Use exit status 1 to detect errors and read the CLI diagnostics from standard error.
