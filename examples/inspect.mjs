@@ -1,3 +1,5 @@
+// Run `npm run demo` from the repository root.
+
 import { fileURLToPath } from "node:url";
 import { summarizePrediction } from "alphafold-typescript";
 import { readPrediction } from "alphafold-typescript/node";

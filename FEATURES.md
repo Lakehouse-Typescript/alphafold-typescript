@@ -1,5 +1,9 @@
 # API guide
 
+[Project overview](README.md) · [Quick start](README.md#quick-start) · [CLI](README.md#command-line)
+
+[Reading predictions](#reading-predictions) · [Files and command line](#files-and-command-line) · [Confidence calculations](#confidence-calculations) · [Structures](#structures) · [Database and errors](#database-and-errors)
+
 Import the pure TypeScript functions from `alphafold-typescript`. The `alphafold-typescript/node` entry point adds local files and HTML reports.
 
 ## Reading predictions

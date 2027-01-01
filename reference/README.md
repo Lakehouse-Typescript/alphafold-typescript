@@ -1,5 +1,7 @@
 # Reference checks
 
+[Project overview](../README.md) · [Quick start](../README.md#quick-start) · [CLI](../README.md#command-line) · [Features](../FEATURES.md)
+
 Run these commands from a source checkout after `npm ci` and `npm run build`.
 
 | Command | Coverage |

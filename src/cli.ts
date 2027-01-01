@@ -45,7 +45,7 @@ Local files
   -                     Read one uncompressed file from standard input
 
   -h, --help            Show this help
-      --version         Print the package version
+      --version         Print the installed version
 
 Examples
   alphafold-ts inspect examples/hemoglobin
