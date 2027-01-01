@@ -2,7 +2,7 @@
 
 Explore an existing AlphaFold prediction in Node.js or a browser. This independent TypeScript library turns structure and confidence files into a self-contained HTML report.
 
-Node.js 20+ · [Quick start](#quick-start) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
+Node.js 20+ · [Quick start](#quick-start) · [Install from source](#install-from-source) · [CLI](#command-line) · [Features](https://github.com/Lakehouse-Typescript/alphafold-typescript/blob/main/FEATURES.md) · [Ecosystem](https://github.com/Lakehouse-Typescript/lakehouse-ecosystem-docs) · [Apache 2.0](LICENSE)
 
 ## Quick start
 
@@ -18,9 +18,21 @@ The terminal shows 142 residues and 1,077 atoms. Open `hemoglobin.html` to rotat
 
 Press `Tab` to focus a chart. Use the arrow keys to explore it and `+` or `−` to zoom the 3D view.
 
-## Install in another project
+<a id="install-in-another-project"></a>
 
-Run `npm pack` at the repository root, then install the archive in your project with `npm install /path/to/alphafold-typescript-0.1.0.tgz`. It includes ES modules, TypeScript declarations, the CLI and the example data.
+## Install from source
+
+From the repository root, install this checkout in a temporary project. The last command prints the version of the installed `alphafold-ts` CLI.
+
+```sh
+npm install
+app=$(mktemp -d)
+npm pack --silent --pack-destination "$app"
+npm --prefix "$app" install "$app"/*.tgz
+"$app/node_modules/.bin/alphafold-ts" --version
+```
+
+The archive includes ES modules, TypeScript declarations, the CLI and the example data.
 
 ## Explore the examples
 

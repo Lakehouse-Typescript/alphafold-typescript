@@ -141,6 +141,10 @@ function distribution(logits: PairLogits, breaks: Vector) {
   return { size, centers, scratch, get };
 }
 
+export interface AlignedErrorOptions {
+  includeProbabilities?: boolean;
+}
+
 export interface AlignedError {
   predictedAlignedError: number[][];
   maxPredictedAlignedError: number;
@@ -151,7 +155,7 @@ export interface AlignedError {
 export function computePredictedAlignedError(
   logits: PairLogits,
   breaks: Vector,
-  options: { includeProbabilities?: boolean } = {},
+  options: AlignedErrorOptions = {},
 ): AlignedError {
   return aligned(distribution(logits, breaks), options.includeProbabilities);
 }
@@ -229,6 +233,10 @@ export interface ConfidenceHeads {
   };
 }
 
+export interface ConfidenceOptions extends AlignedErrorOptions {
+  multimer?: boolean;
+}
+
 export interface ConfidenceMetrics extends Partial<AlignedError> {
   plddt: number[];
   rankingConfidence: number;
@@ -239,7 +247,7 @@ export interface ConfidenceMetrics extends Partial<AlignedError> {
 /** Postprocess exported AF2 confidence heads. Pair probabilities are computed once. */
 export function computeConfidenceMetrics(
   heads: ConfidenceHeads,
-  options: { multimer?: boolean; includeProbabilities?: boolean } = {},
+  options: ConfidenceOptions = {},
 ): ConfidenceMetrics {
   check(heads?.predicted_lddt?.logits, "Expected predicted_lddt.logits");
   const plddt = computePLDDT(heads.predicted_lddt.logits);
@@ -318,6 +326,11 @@ export function predictedTmScore(
   return best;
 }
 
+export interface LddtOptions {
+  mask?: Vector;
+  cutoff?: number;
+}
+
 export interface LddtResult {
   score: number;
   perResidue: number[];
@@ -329,7 +342,7 @@ export interface LddtResult {
 export function computeLddt(
   predicted: Matrix,
   reference: Matrix,
-  options: { mask?: Vector; cutoff?: number } = {},
+  options: LddtOptions = {},
 ): LddtResult {
   const n = array(predicted, "predicted").length;
   array(reference, "reference", n);
